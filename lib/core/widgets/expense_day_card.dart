@@ -29,7 +29,7 @@ class ExpenseDayCard extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 11),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Row(
               children: [
                 Expanded(
@@ -40,7 +40,7 @@ class ExpenseDayCard extends StatelessWidget {
                         friendlyDateLabel(group.date),
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 1),
                       Text(
                         '${group.count} ${group.count == 1 ? 'expense' : 'expenses'}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -68,7 +68,7 @@ class ExpenseDayCard extends StatelessWidget {
             if (i > 0)
               Divider(
                 height: 1,
-                indent: 72,
+                indent: 68,
                 color: scheme.outlineVariant.withValues(alpha: 0.45),
               ),
             _ExpenseRow(
@@ -107,11 +107,11 @@ class _ExpenseRow extends StatelessWidget {
       child: InkWell(
         onTap: onEdit == null ? null : () => onEdit!(expense),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 11, hasActions ? 4 : 16, 11),
+          padding: EdgeInsets.fromLTRB(16, 9, hasActions ? 4 : 16, 9),
           child: Row(
             children: [
-              CategoryAvatarFromEntry(category: category, size: 40),
-              const SizedBox(width: 14),
+              CategoryAvatarFromEntry(category: category, size: 36),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +133,7 @@ class _ExpenseRow extends StatelessWidget {
                     ),
                     if (expense.note != null &&
                         expense.note!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Row(
                         children: [
                           Icon(
@@ -162,7 +162,7 @@ class _ExpenseRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Text(
                 formatAmount(expense.amount),
                 style: Theme.of(

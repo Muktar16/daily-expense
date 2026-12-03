@@ -50,15 +50,15 @@ class DashboardScreen extends ConsumerWidget {
         top: false,
         child: CenteredContent(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 108),
+            padding: const EdgeInsets.only(bottom: 100),
             children: [
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               MonthSwitcher(
                 month: month,
                 onChanged: (value) =>
                     ref.read(dashboardMonthProvider.notifier).state = value,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               expenses.when(
                 loading: () => const _SummaryLoading(),
                 error: (error, _) =>
@@ -81,17 +81,17 @@ class DashboardScreen extends ConsumerWidget {
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               _QuickActions(
                 onQuickAdd: () => context.push('/expense/new?mode=quick'),
                 onFullForm: () => context.push('/expense/new?mode=form'),
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 16),
               _RecentHeader(
                 count: expenses.valueOrNull?.length ?? 0,
                 onViewAll: () => context.go('/history'),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               expenses.when(
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 40),
@@ -121,7 +121,7 @@ class DashboardScreen extends ConsumerWidget {
                   return Column(
                     children: [
                       for (var i = 0; i < visibleGroups.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 12),
+                        if (i > 0) const SizedBox(height: 10),
                         ExpenseDayCard(
                           group: visibleGroups[i],
                           categoriesById: categoryMap,
@@ -130,7 +130,7 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                       ],
                       if (groups.length > visibleGroups.length) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         OutlinedButton.icon(
                           onPressed: () => context.go('/history'),
                           icon: const Icon(Icons.receipt_long_outlined),
@@ -187,7 +187,7 @@ class _MonthlySummary extends StatelessWidget {
     );
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(22),
       child: DecoratedBox(
         decoration: BoxDecoration(gradient: gradient),
         child: Stack(
@@ -209,7 +209,7 @@ class _MonthlySummary extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -224,21 +224,21 @@ class _MonthlySummary extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 36,
+                        height: 36,
                         decoration: BoxDecoration(
                           color: foreground.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(11),
                         ),
                         child: Icon(
                           Icons.account_balance_wallet_outlined,
                           color: foreground,
-                          size: 21,
+                          size: 19,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
@@ -246,11 +246,11 @@ class _MonthlySummary extends StatelessWidget {
                       formatAmount(total),
                       style: theme.textTheme.displaySmall?.copyWith(
                         color: foreground,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 34,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     count == 0
                         ? 'No transactions yet'
@@ -259,9 +259,9 @@ class _MonthlySummary extends StatelessWidget {
                       color: foreground.withValues(alpha: 0.76),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Divider(color: foreground.withValues(alpha: 0.18), height: 1),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
@@ -323,9 +323,9 @@ class _StatDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 30,
+      height: 26,
       width: 1,
-      margin: const EdgeInsets.symmetric(horizontal: 12),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       color: color.withValues(alpha: 0.16),
     );
   }
@@ -355,7 +355,7 @@ class _MiniStat extends StatelessWidget {
             color: foreground.withValues(alpha: 0.7),
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 1),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -392,7 +392,7 @@ class _QuickActions extends StatelessWidget {
             onTap: onQuickAdd,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
           child: _QuickActionCard(
             icon: Icons.edit_note_rounded,
@@ -431,14 +431,14 @@ class _QuickActionCard extends StatelessWidget {
         : scheme.onSurfaceVariant;
     return Material(
       color: primary ? scheme.primary : scheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(11),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             border: primary
                 ? null
                 : Border.all(
@@ -448,21 +448,21 @@ class _QuickActionCard extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: primary
                       ? scheme.onPrimary.withValues(alpha: 0.16)
                       : scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
-                  size: 21,
+                  size: 19,
                   color: primary ? scheme.onPrimary : scheme.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,7 +514,16 @@ class _RecentHeader extends StatelessWidget {
           ),
         ),
         if (count > 0)
-          TextButton(onPressed: onViewAll, child: const Text('View all')),
+          TextButton(
+            onPressed: onViewAll,
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('View all'),
+          ),
       ],
     );
   }
@@ -526,7 +535,7 @@ class _SummaryLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 196,
+      height: 170,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(24),

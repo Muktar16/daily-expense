@@ -25,7 +25,7 @@ class MonthSwitcher extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: scheme.outlineVariant.withValues(alpha: 0.7),
             ),
@@ -35,11 +35,18 @@ class MonthSwitcher extends StatelessWidget {
               IconButton(
                 tooltip: 'Previous month',
                 onPressed: () => onChanged(addMonths(month, -1)),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 42,
+                ),
+                iconSize: 22,
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               Expanded(
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   onTap: () async {
                     final selected = await showMonthPickerDialog(
                       context,
@@ -48,16 +55,16 @@ class MonthSwitcher extends StatelessWidget {
                     if (selected != null) onChanged(selected);
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.calendar_month_outlined,
-                          size: 17,
+                          size: 16,
                           color: scheme.primary,
                         ),
-                        const SizedBox(width: 7),
+                        const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             formatMonthYear(month),
@@ -75,6 +82,13 @@ class MonthSwitcher extends StatelessWidget {
               IconButton(
                 tooltip: 'Next month',
                 onPressed: () => onChanged(addMonths(month, 1)),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 42,
+                ),
+                iconSize: 22,
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
@@ -82,7 +96,7 @@ class MonthSwitcher extends StatelessWidget {
         ),
         if (showToday && !isCurrentMonth)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 2),
             child: TextButton.icon(
               onPressed: () => onChanged(monthStart(DateTime.now())),
               icon: const Icon(Icons.today_rounded, size: 17),
