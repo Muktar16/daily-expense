@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/date_utils.dart';
 import '../database/app_database.dart';
+import '../features/backup/data/auto_backup_service.dart';
 import '../features/backup/data/backup_service.dart';
+import '../features/backup/data/local_backup_store.dart';
 import '../features/categories/data/category_repository.dart';
 import '../features/categories/domain/category_entry.dart';
 import '../features/expenses/data/expense_repository.dart';
@@ -31,6 +33,16 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 final backupServiceProvider = Provider<BackupService>(
   (ref) => BackupService(ref.watch(databaseProvider)),
 );
+
+/// Overridden in main with the instance that starts the startup restore and
+/// the change watcher.
+final autoBackupProvider = Provider<AutoBackupService>((ref) {
+  return AutoBackupService(
+    database: ref.watch(databaseProvider),
+    backupService: ref.watch(backupServiceProvider),
+    store: LocalBackupStore(),
+  );
+});
 
 /// Replaced in main with settings loaded before the first frame to avoid a
 /// theme flash. Tests can rely on the defaults.

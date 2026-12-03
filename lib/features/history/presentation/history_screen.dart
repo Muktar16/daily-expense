@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -199,6 +199,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final categories = ref.watch(categoriesProvider);
     final categoriesById = {
       for (final category in categories.valueOrNull ?? const <CategoryEntry>[])
@@ -330,23 +331,50 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${items.length} ${items.length == 1 ? 'expense' : 'expenses'}',
-                              style: Theme.of(context).textTheme.labelLarge,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: scheme.outlineVariant.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Icon(
+                                Icons.receipt_long_outlined,
+                                size: 17,
+                                color: scheme.onPrimaryContainer,
+                              ),
                             ),
-                          ),
-                          Text(
-                            formatAmount(total),
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ],
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${items.length} ${items.length == 1 ? 'expense' : 'expenses'}',
+                                style: Theme.of(context).textTheme.labelLarge,
+                              ),
+                            ),
+                            Text(
+                              formatAmount(total),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 10),
                       for (var i = 0; i < groups.length; i++) ...[

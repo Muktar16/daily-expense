@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
@@ -96,6 +96,7 @@ class CategoriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
     final categories = ref.watch(categoriesProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Categories')),
@@ -150,10 +151,35 @@ class CategoriesScreen extends ConsumerWidget {
                         size: 44,
                       ),
                       title: Text(category.name),
-                      subtitle: Text(
-                        category.isDefault
-                            ? 'Default category'
-                            : 'Custom category',
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  (category.isDefault
+                                          ? scheme.primary
+                                          : scheme.tertiary)
+                                      .withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              category.isDefault ? 'Default' : 'Custom',
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: category.isDefault
+                                        ? scheme.primary
+                                        : scheme.tertiary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ),
                       ),
                       onTap: () => _openEditor(
                         context,

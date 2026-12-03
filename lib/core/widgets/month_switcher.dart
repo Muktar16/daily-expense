@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils/date_utils.dart';
 import 'month_picker_dialog.dart';
@@ -19,54 +19,75 @@ class MonthSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isCurrentMonth = isSameMonth(month, DateTime.now());
-    return Row(
+    return Column(
       children: [
-        IconButton(
-          tooltip: 'Previous month',
-          onPressed: () => onChanged(addMonths(month, -1)),
-          icon: const Icon(Icons.chevron_left),
-        ),
-        Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () async {
-              final selected = await showMonthPickerDialog(
-                context,
-                initialMonth: month,
-              );
-              if (selected != null) onChanged(selected);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    formatMonthYear(month),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (showToday && !isCurrentMonth)
-                    Text(
-                      'Tap to choose · back to this month',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.7),
             ),
           ),
-        ),
-        IconButton(
-          tooltip: 'Next month',
-          onPressed: () => onChanged(addMonths(month, 1)),
-          icon: const Icon(Icons.chevron_right),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Previous month',
+                onPressed: () => onChanged(addMonths(month, -1)),
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () async {
+                    final selected = await showMonthPickerDialog(
+                      context,
+                      initialMonth: month,
+                    );
+                    if (selected != null) onChanged(selected);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.calendar_month_outlined,
+                          size: 17,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            formatMonthYear(month),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Next month',
+                onPressed: () => onChanged(addMonths(month, 1)),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
         ),
         if (showToday && !isCurrentMonth)
-          TextButton(
-            onPressed: () => onChanged(monthStart(DateTime.now())),
-            child: const Text('Today'),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: TextButton.icon(
+              onPressed: () => onChanged(monthStart(DateTime.now())),
+              icon: const Icon(Icons.today_rounded, size: 17),
+              label: const Text('Back to today'),
+            ),
           ),
       ],
     );

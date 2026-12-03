@@ -7,7 +7,7 @@ import 'package:daily_expense/features/expenses/domain/expense_filter.dart';
 import 'package:daily_expense/features/settings/data/settings_repository.dart';
 import 'package:daily_expense/features/settings/domain/app_settings.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

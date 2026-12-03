@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -70,12 +70,14 @@ class DashboardScreen extends ConsumerWidget {
                   final yesterdayTotal = totalExpenses(
                     yesterdayExpenses.valueOrNull ?? const <ExpenseEntry>[],
                   );
+                  final monthTotal = totalExpenses(items);
                   return _MonthlySummary(
                     month: month,
-                    total: totalExpenses(items),
+                    total: monthTotal,
                     count: items.length,
                     todayTotal: todayTotal,
                     yesterdayTotal: yesterdayTotal,
+                    averagePerDay: (monthTotal / daysInMonth(month)).round(),
                   );
                 },
               ),
@@ -154,6 +156,7 @@ class _MonthlySummary extends StatelessWidget {
     required this.count,
     required this.todayTotal,
     required this.yesterdayTotal,
+    required this.averagePerDay,
   });
 
   final DateTime month;
@@ -161,93 +164,169 @@ class _MonthlySummary extends StatelessWidget {
   final int count;
   final int todayTotal;
   final int yesterdayTotal;
+  final int averagePerDay;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final foreground = scheme.onPrimary;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.primary,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Spent in ${formatMonthYear(month)}',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: foreground.withValues(alpha: 0.8),
+    final gradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: isDark
+          ? [
+              Color.lerp(scheme.primary, Colors.black, 0.05)!,
+              Color.lerp(scheme.primary, Colors.black, 0.55)!,
+            ]
+          : [
+              scheme.primary,
+              Color.lerp(scheme.primary, const Color(0xFF0A3A2C), 0.55)!,
+            ],
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: gradient),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -36,
+              top: -52,
+              child: _GlowCircle(
+                size: 150,
+                color: foreground.withValues(alpha: 0.07),
+              ),
+            ),
+            Positioned(
+              right: 42,
+              bottom: -58,
+              child: _GlowCircle(
+                size: 112,
+                color: foreground.withValues(alpha: 0.05),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Spent in ${formatMonthYear(month)}',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: foreground.withValues(alpha: 0.82),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: foreground.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(
+                          Icons.account_balance_wallet_outlined,
+                          color: foreground,
+                          size: 21,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: foreground.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.account_balance_wallet_outlined,
-                  color: foreground,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              formatAmount(total),
-              style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w700,
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatAmount(total),
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    count == 0
+                        ? 'No transactions yet'
+                        : '$count ${count == 1 ? 'transaction' : 'transactions'}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: foreground.withValues(alpha: 0.76),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Divider(color: foreground.withValues(alpha: 0.18), height: 1),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MiniStat(
+                          label: 'Today',
+                          value: formatAmount(todayTotal),
+                          foreground: foreground,
+                        ),
+                      ),
+                      _StatDivider(color: foreground),
+                      Expanded(
+                        child: _MiniStat(
+                          label: 'Yesterday',
+                          value: formatAmount(yesterdayTotal),
+                          foreground: foreground,
+                        ),
+                      ),
+                      _StatDivider(color: foreground),
+                      Expanded(
+                        child: _MiniStat(
+                          label: 'Avg / day',
+                          value: formatAmount(averagePerDay),
+                          foreground: foreground,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '$count ${count == 1 ? 'transaction' : 'transactions'}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: foreground.withValues(alpha: 0.76),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Divider(color: foreground.withValues(alpha: 0.18), height: 1),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniStat(
-                  label: 'Today',
-                  value: formatAmount(todayTotal),
-                  foreground: foreground,
-                ),
-              ),
-              Container(
-                height: 32,
-                width: 1,
-                color: foreground.withValues(alpha: 0.18),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _MiniStat(
-                  label: 'Yesterday',
-                  value: formatAmount(yesterdayTotal),
-                  foreground: foreground,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _GlowCircle extends StatelessWidget {
+  const _GlowCircle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    );
+  }
+}
+
+class _StatDivider extends StatelessWidget {
+  const _StatDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 30,
+      width: 1,
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      color: color.withValues(alpha: 0.16),
     );
   }
 }
@@ -270,16 +349,23 @@ class _MiniStat extends StatelessWidget {
       children: [
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: foreground.withValues(alpha: 0.7),
           ),
         ),
         const SizedBox(height: 3),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w700,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -298,21 +384,115 @@ class _QuickActions extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: FilledButton.icon(
-            onPressed: onQuickAdd,
-            icon: const Icon(Icons.bolt_rounded),
-            label: const Text('Quick add'),
+          child: _QuickActionCard(
+            icon: Icons.bolt_rounded,
+            title: 'Quick add',
+            subtitle: 'One-line entry',
+            primary: true,
+            onTap: onQuickAdd,
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onFullForm,
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Full form'),
+          child: _QuickActionCard(
+            icon: Icons.edit_note_rounded,
+            title: 'Full form',
+            subtitle: 'Add all details',
+            primary: false,
+            onTap: onFullForm,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.primary,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool primary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final foreground = primary ? scheme.onPrimary : scheme.onSurface;
+    final muted = primary
+        ? scheme.onPrimary.withValues(alpha: 0.78)
+        : scheme.onSurfaceVariant;
+    return Material(
+      color: primary ? scheme.primary : scheme.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: primary
+                ? null
+                : Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.7),
+                  ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: primary
+                      ? scheme.onPrimary.withValues(alpha: 0.16)
+                      : scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 21,
+                  color: primary ? scheme.onPrimary : scheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(color: muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -26,7 +26,14 @@ class EmptyState extends StatelessWidget {
             width: 68,
             height: 68,
             decoration: BoxDecoration(
-              color: scheme.primaryContainer.withValues(alpha: 0.55),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  scheme.primaryContainer.withValues(alpha: 0.8),
+                  scheme.secondaryContainer.withValues(alpha: 0.6),
+                ],
+              ),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Icon(icon, size: 32, color: scheme.primary),

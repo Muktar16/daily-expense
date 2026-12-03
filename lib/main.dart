@@ -1,26 +1,23 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
-import 'app/app.dart';
-import 'app/providers.dart';
+import 'app/bootstrap.dart';
 import 'database/app_database.dart';
-import 'features/settings/data/settings_repository.dart';
+import 'features/backup/data/auto_backup_service.dart';
+import 'features/backup/data/backup_service.dart';
+import 'features/backup/data/local_backup_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Intl.defaultLocale = 'en_US';
 
   final database = AppDatabase();
-  final settings = await SettingsRepository(database).load();
-
-  runApp(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(database),
-        initialSettingsProvider.overrideWithValue(settings),
-      ],
-      child: const DailyExpenseApp(),
-    ),
+  final backupService = BackupService(database);
+  final autoBackup = AutoBackupService(
+    database: database,
+    backupService: backupService,
+    store: LocalBackupStore(),
   );
+
+  runApp(AppBootstrap(database: database, autoBackup: autoBackup));
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class AppShell extends StatelessWidget {
@@ -12,11 +12,10 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       floatingActionButton: showFab
-          ? FloatingActionButton.extended(
+          ? FloatingActionButton(
               tooltip: 'Add expense',
               onPressed: () => context.push('/expense/new?mode=quick'),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add'),
+              child: const Icon(Icons.add_rounded),
             )
           : null,
       bottomNavigationBar: NavigationBar(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -351,6 +351,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   }
 
   Widget _buildQuickEntry(AsyncValue<List<CategoryEntry>> categories) {
+    final scheme = Theme.of(context).colorScheme;
     final text = _quickController.text;
     final showError =
         text.trim().isNotEmpty &&
@@ -401,71 +402,101 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               ? Padding(
                   key: ValueKey('${parsed.description}-${parsed.amount}'),
                   padding: const EdgeInsets.only(top: 16),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                size: 19,
-                                color: Theme.of(context).colorScheme.primary,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: scheme.primary.withValues(alpha: 0.32),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: scheme.primary.withValues(alpha: 0.06),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                shape: BoxShape.circle,
                               ),
-                              const SizedBox(width: 8),
-                              Text(
+                              child: Icon(
+                                Icons.check_rounded,
+                                size: 16,
+                                color: scheme.onPrimaryContainer,
+                              ),
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(
                                 'Preview · ${formatAmount(parsed.amount!)}',
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          TextField(
-                            key: const Key('quickDescription'),
-                            controller: _descriptionController,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              labelText: 'Description',
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 35),
+                          child: Text(
+                            'Edit anything before saving.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
                           ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            key: const Key('quickAmount'),
-                            controller: _amountController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            decoration: const InputDecoration(
-                              labelText: 'Amount',
-                              prefixText: '৳ ',
-                            ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextField(
+                          key: const Key('quickDescription'),
+                          controller: _descriptionController,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            labelText: 'Description',
                           ),
-                          const SizedBox(height: 12),
-                          categories.when(
-                            data: (items) => CategorySelector(
-                              categories: items,
-                              value: _categoryId,
-                              onChanged: (id) =>
-                                  setState(() => _categoryId = id),
-                            ),
-                            loading: () => const LinearProgressIndicator(),
-                            error: (_, _) => const SizedBox.shrink(),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          key: const Key('quickAmount'),
+                          controller: _amountController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: const InputDecoration(
+                            labelText: 'Amount',
+                            prefixText: '৳ ',
                           ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _noteController,
-                            minLines: 1,
-                            maxLines: 3,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              labelText: 'Note (optional)',
-                            ),
+                        ),
+                        const SizedBox(height: 12),
+                        categories.when(
+                          data: (items) => CategorySelector(
+                            categories: items,
+                            value: _categoryId,
+                            onChanged: (id) => setState(() => _categoryId = id),
                           ),
-                        ],
-                      ),
+                          loading: () => const LinearProgressIndicator(),
+                          error: (_, _) => const SizedBox.shrink(),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _noteController,
+                          minLines: 1,
+                          maxLines: 3,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            labelText: 'Note (optional)',
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -647,13 +678,21 @@ class _BottomActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final quickMode = mode == ExpenseEntryMode.quick && !editing;
     return Container(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         border: Border(
-          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.7)),
+          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.05),
+            blurRadius: 18,
+            offset: const Offset(0, -3),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,

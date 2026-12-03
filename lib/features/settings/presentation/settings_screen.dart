@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -210,6 +210,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Future<void> _backUpNow() async {
+    if (_busy) return;
+    setState(() => _busyAction = 'autoBackup');
+    final service = ref.read(autoBackupProvider);
+    final allowed = await service.ensureAccess();
+    final saved = allowed && await service.enableAndSync();
+    if (!mounted) return;
+    setState(() => _busyAction = null);
+    _showMessage(
+      saved
+          ? 'Local snapshot saved to Downloads/DailyExpense'
+          : allowed
+          ? 'Could not save the local snapshot. Check storage space.'
+          : 'File access is needed to keep the local snapshot.',
+    );
+  }
+
+  Future<bool?> _confirmDeleteAutoBackup() {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete local snapshot?'),
+        content: const Text(
+          'Removes the auto-backup file from Downloads/DailyExpense. '
+          'After an uninstall, your records will no longer be restored '
+          'automatically.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteAutoBackup() async {
+    if (_busy) return;
+    final confirmed = await _confirmDeleteAutoBackup();
+    if (confirmed != true || !mounted) return;
+    setState(() => _busyAction = 'deleteAutoBackup');
+    final deleted = await ref.read(autoBackupProvider).deleteSnapshot();
+    if (!mounted) return;
+    setState(() => _busyAction = null);
+    _showMessage(
+      deleted
+          ? 'Local snapshot deleted. Automatic backup is off until you back up again.'
+          : 'Could not delete the local snapshot.',
+    );
+  }
+
   void _showMessage(String message) {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -290,17 +350,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     horizontal: 16,
                     vertical: 6,
                   ),
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.category_outlined,
-                      color: scheme.onPrimaryContainer,
-                    ),
+                  leading: _SettingIcon(
+                    icon: Icons.category_outlined,
+                    color: scheme.primary,
                   ),
                   title: const Text('Categories'),
                   subtitle: const Text('Manage names, icons, and colors'),
@@ -315,7 +367,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.file_upload_outlined),
+                      leading: _SettingIcon(
+                        icon: Icons.file_upload_outlined,
+                        color: scheme.primary,
+                      ),
                       title: const Text('Export JSON backup'),
                       subtitle: const Text(
                         'Categories, expenses, and settings in one file',
@@ -328,7 +383,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(
-                      leading: const Icon(Icons.table_view_outlined),
+                      leading: _SettingIcon(
+                        icon: Icons.table_view_outlined,
+                        color: scheme.tertiary,
+                      ),
                       title: const Text('Export CSV'),
                       subtitle: const Text('Open expenses in a spreadsheet'),
                       trailing: _busyAction == 'csv'
@@ -339,7 +397,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(
-                      leading: const Icon(Icons.restore_rounded),
+                      leading: _SettingIcon(
+                        icon: Icons.restore_rounded,
+                        color: scheme.secondary,
+                      ),
                       title: const Text('Restore from backup'),
                       subtitle: const Text('Merge or replace local data'),
                       trailing: _busyAction == 'restore'
@@ -347,6 +408,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           : const Icon(Icons.chevron_right_rounded),
                       enabled: !_busy,
                       onTap: _restore,
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: _SettingIcon(
+                        icon: Icons.cloud_off_outlined,
+                        color: scheme.tertiary,
+                      ),
+                      title: const Text('Back up now'),
+                      subtitle: const Text(
+                        'Local snapshot in Downloads/DailyExpense',
+                      ),
+                      trailing: _busyAction == 'autoBackup'
+                          ? const _SmallSpinner()
+                          : const Icon(Icons.chevron_right_rounded),
+                      enabled: !_busy,
+                      onTap: _backUpNow,
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: _SettingIcon(
+                        icon: Icons.delete_forever_outlined,
+                        color: scheme.error,
+                      ),
+                      title: const Text('Delete local snapshot'),
+                      subtitle: const Text(
+                        'Stops automatic restore after reinstall',
+                      ),
+                      trailing: _busyAction == 'deleteAutoBackup'
+                          ? const _SmallSpinner()
+                          : const Icon(Icons.chevron_right_rounded),
+                      enabled: !_busy,
+                      onTap: _deleteAutoBackup,
                     ),
                   ],
                 ),
@@ -365,8 +458,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
-                        'Your records stay on this device. The app has no account, '
-                        'cloud connection, ads, or analytics.',
+                        'Your records stay on this device. A local snapshot in '
+                        'Downloads/DailyExpense survives reinstall; deleting app '
+                        'data alone does not remove it. No account, cloud, ads, '
+                        'or analytics.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                           height: 1.4,
@@ -382,17 +477,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.currency_exchange_rounded),
+                      leading: _SettingIcon(
+                        icon: Icons.currency_exchange_rounded,
+                        color: scheme.primary,
+                      ),
                       title: const Text('Currency'),
                       subtitle: const Text(
                         '${AppConstants.currencyCode} (${AppConstants.currencySymbol})',
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    const ListTile(
-                      leading: Icon(Icons.info_outline_rounded),
-                      title: Text(AppConstants.appName),
-                      subtitle: Text(
+                    ListTile(
+                      leading: _SettingIcon(
+                        icon: Icons.info_outline_rounded,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      title: const Text(AppConstants.appName),
+                      subtitle: const Text(
                         'Version ${AppConstants.appVersion} · Offline-first',
                       ),
                     ),
@@ -485,6 +586,26 @@ class _RestoreOption extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SettingIcon extends StatelessWidget {
+  const _SettingIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: color, size: 20),
     );
   }
 }
